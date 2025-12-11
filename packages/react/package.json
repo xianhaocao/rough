@@ -1,0 +1,27 @@
+{
+  "name": "rough-react",
+  "version": "4.6.6",
+  "description": "React components for Rough.js",
+  "main": "dist/rough-react.cjs.js",
+  "module": "dist/rough-react.esm.js",
+  "types": "dist/rough-react.d.ts",
+  "scripts": {
+    "build": "rollup -c"
+  },
+  "devDependencies": {
+    "@rollup/plugin-node-resolve": "^13.0.6",
+    "@rollup/plugin-typescript": "^8.3.0",
+    "@rollup/plugin-terser": "^0.4.4",
+    "@types/react": "^18.0.0",
+    "@types/react-dom": "^18.0.0",
+    "rollup": "^2.61.0",
+    "typescript": "^4.5.3"
+  },
+  "peerDependencies": {
+    "react": "^17.0.0 || ^18.0.0",
+    "react-dom": "^17.0.0 || ^18.0.0"
+  },
+  "dependencies": {
+    "roughjs": "^4.6.6"
+  }
+}
