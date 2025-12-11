@@ -93,3 +93,31 @@ export interface PathInfo {
   strokeWidth: number;
   fill?: string;
 }
+
+export interface ExportOptions {
+  includeMetadata?: boolean;
+  resolution?: number;
+  background?: string;
+}
+
+export interface ShapeMetadata {
+  id?: string;
+  type: string;
+  timestamp?: number;
+  author?: string;
+  notes?: string;
+}
+
+export interface ExportedShape {
+  shape: string;
+  options: ResolvedOptions;
+  sets: OpSet[];
+  metadata?: ShapeMetadata;
+}
+
+export interface ExportedProject {
+  version: string;
+  shapes: ExportedShape[];
+  config?: Config;
+  metadata?: any;
+}

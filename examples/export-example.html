@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rough.js 导出示例</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .canvas-container {
+            background-color: white;
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #3367d6;
+        }
+        .output {
+            background-color: white;
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+        textarea {
+            width: 100%;
+            height: 200px;
+            margin-bottom: 10px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .preview {
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            background-color: #fafafa;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Rough.js 导出示例</h1>
+        <div class="canvas-container">
+            <canvas id="canvas" width="800" height="600"></canvas>
+        </div>
+        <div class="controls">
+            <button id="exportSVG">导出 SVG</button>
+            <button id="exportPNG">导出 PNG</button>
+            <button id="exportJSON">导出 JSON</button>
+            <button id="importJSON">导入 JSON</button>
+        </div>
+        <div class="output">
+            <h3>导出结果</h3>
+            <textarea id="outputText" readonly></textarea>
+            <div class="preview" id="preview"></div>
+        </div>
+    </div>
+
+    <script src="../bundled/rough.js"></script>
+    <script>
+        // 初始化画布
+        const canvas = document.getElementById('canvas');
+        const roughCanvas = rough.canvas(canvas);
+        const ctx = canvas.getContext('2d');
+
+        // 绘制一些示例形状
+        const shapes = [];
+
+        // 矩形
+        shapes.push(roughCanvas.rectangle(50, 50, 200, 150, { stroke: 'red', fill: '#faa', fillStyle: 'hachure' }));
+        
+        // 圆形
+        shapes.push(roughCanvas.circle(350, 125, 100, { stroke: 'blue', fill: '#aaf', fillStyle: 'solid' }));
+        
+        // 三角形
+        shapes.push(roughCanvas.polygon([[550, 50], [650, 200], [450, 200]], { stroke: 'green', fill: '#afa', fillStyle: 'zigzag' }));
+        
+        // 线条
+        shapes.push(roughCanvas.line(50, 250, 750, 250, { stroke: 'black', strokeWidth: 3 }));
+        
+        // 椭圆
+        shapes.push(roughCanvas.ellipse(150, 400, 100, 75, { stroke: 'purple', fill: '#faf', fillStyle: 'dots' }));
+        
+        // 弧线
+        shapes.push(roughCanvas.arc(400, 400, 100, 75, 0, Math.PI, true, { stroke: 'orange', strokeWidth: 2 }));
+        
+        // 曲线
+        shapes.push(roughCanvas.curve([[600, 350], [650, 400], [700, 350], [750, 400]], { stroke: 'brown', strokeWidth: 2 }));
+
+        // 导出SVG
+        document.getElementById('exportSVG').addEventListener('click', () => {
+            const exporter = rough.exporter();
+            const svg = exporter.exportSVG(shapes);
+            const outputText = document.getElementById('outputText');
+            outputText.value = svg;
+            
+            // 预览SVG
+            const preview = document.getElementById('preview');
+            preview.innerHTML = svg;
+        });
+
+        // 导出PNG
+        document.getElementById('exportPNG').addEventListener('click', async () => {
+            const exporter = rough.exporter();
+            const pngUrl = await exporter.exportPNG(shapes, { resolution: 2 });
+            const outputText = document.getElementById('outputText');
+            outputText.value = pngUrl;
+            
+            // 预览PNG
+            const preview = document.getElementById('preview');
+            preview.innerHTML = `<img src="${pngUrl}" alt="PNG Preview" style="max-width: 100%;">`;
+        });
+
+        // 导出JSON
+        document.getElementById('exportJSON').addEventListener('click', () => {
+            const exporter = rough.exporter();
+            const json = exporter.exportJSON(shapes, { includeMetadata: true });
+            const outputText = document.getElementById('outputText');
+            outputText.value = json;
+            
+            // 预览JSON
+            const preview = document.getElementById('preview');
+            preview.innerHTML = `<pre>${json}</pre>`;
+        });
+
+        // 导入JSON
+        document.getElementById('importJSON').addEventListener('click', () => {
+            const outputText = document.getElementById('outputText');
+            if (!outputText.value) {
+                alert('请先导出JSON');
+                return;
+            }
+            
+            const exporter = rough.exporter();
+            const project = exporter.importJSON(outputText.value);
+            const drawables = exporter.restoreDrawables(project);
+            
+            // 清除画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 重新绘制所有形状
+            drawables.forEach(drawable => {
+                roughCanvas.draw(drawable);
+            });
+            
+            alert('导入成功');
+        });
+    </script>
+</body>
+</html>
