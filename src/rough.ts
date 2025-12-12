@@ -2,6 +2,7 @@ import { Config } from './core';
 import { RoughCanvas } from './canvas';
 import { RoughGenerator } from './generator';
 import { RoughSVG } from './svg';
+import { ExportImport } from './export-import';
 
 export default {
   canvas(canvas: HTMLCanvasElement, config?: Config): RoughCanvas {
@@ -18,5 +19,9 @@ export default {
 
   newSeed(): number {
     return RoughGenerator.newSeed();
+  },
+
+  exportImport(): ExportImport {
+    return new ExportImport();
   },
 };

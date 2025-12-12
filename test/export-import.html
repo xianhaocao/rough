@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rough.js Export Import Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    canvas {
+      border: 1px solid #ccc;
+      margin-right: 20px;
+    }
+    .controls {
+      margin-bottom: 20px;
+    }
+    button {
+      margin-right: 10px;
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+    textarea {
+      width: 100%;
+      height: 200px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rough.js Export Import Test</h1>
+  <div class="controls">
+    <button id="drawBtn">Draw Shapes</button>
+    <button id="exportSVG">Export SVG</button>
+    <button id="exportPNG">Export PNG</button>
+    <button id="exportJSON">Export JSON</button>
+    <button id="importJSON">Import JSON</button>
+  </div>
+  <div>
+    <canvas id="canvas" width="800" height="600"></canvas>
+    <div id="exportContainer"></div>
+  </div>
+  <textarea id="jsonOutput"></textarea>
+
+  <script src="../bundled/rough.js"></script>
+  <script>
+    const canvas = document.getElementById('canvas');
+    const rc = rough.canvas(canvas);
+    const shapes = [];
+
+    // Draw sample shapes
+    document.getElementById('drawBtn').addEventListener('click', () => {
+      rc.rectangle(50, 50, 200, 100, { fill: 'red' });
+      shapes.push(rc.generator.rectangle(50, 50, 200, 100, { fill: 'red' }));
+
+      rc.circle(300, 100, 80, { fill: 'blue' });
+      shapes.push(rc.generator.circle(300, 100, 80, { fill: 'blue' }));
+
+      rc.line(50, 200, 350, 200, { strokeWidth: 5 });
+      shapes.push(rc.generator.line(50, 200, 350, 200, { strokeWidth: 5 }));
+
+      rc.polygon([[400, 50], [500, 150], [300, 250]], { fill: 'green' });
+      shapes.push(rc.generator.polygon([[400, 50], [500, 150], [300, 250]], { fill: 'green' }));
+    });
+
+    // Export SVG
+    document.getElementById('exportSVG').addEventListener('click', () => {
+      const exportImport = rough.exportImport();
+      const svg = exportImport.exportSVG(shapes);
+      const blob = new Blob([svg], { type: 'image/svg+xml' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rough-export.svg';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Export PNG
+    document.getElementById('exportPNG').addEventListener('click', () => {
+      const exportImport = rough.exportImport();
+      exportImport.exportPNG(canvas, shapes).then((dataUrl) => {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = 'rough-export.png';
+        a.click();
+      });
+    });
+
+    // Export JSON
+    document.getElementById('exportJSON').addEventListener('click', () => {
+      const exportImport = rough.exportImport();
+      const json = exportImport.exportJSON(shapes);
+      document.getElementById('jsonOutput').value = json;
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rough-export.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Import JSON
+    document.getElementById('importJSON').addEventListener('click', () => {
+      const json = document.getElementById('jsonOutput').value;
+      const exportImport = rough.exportImport();
+      const importedShapes = exportImport.importJSON(json);
+      importedShapes.forEach((shape) => rc.draw(shape));
+    });
+  </script>
+</body>
+</html>
