@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rough.js Export Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    #canvas {
+      border: 1px solid #ccc;
+      margin: 20px 0;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rough.js Export Test</h1>
+  <button id="drawBtn">Draw Shapes</button>
+  <button id="exportSvgBtn">Export to SVG</button>
+  <button id="exportPngBtn">Export to PNG</button>
+  <button id="exportJsonBtn">Export to JSON</button>
+  <button id="importJsonBtn">Import from JSON</button>
+  <div>
+    <canvas id="canvas" width="800" height="600"></canvas>
+  </div>
+  <div id="importArea" style="display: none;">
+    <h2>Import JSON</h2>
+    <textarea id="jsonInput" rows="10" cols="80"></textarea>
+    <button id="importBtn">Import</button>
+  </div>
+
+  <script src="./bundled/rough.js"></script>
+  <script>
+    // Use window.rough.default for IIFE bundle
+    const rc = window.rough.default.canvas(document.getElementById('canvas'));
+    const exporter = window.rough.default.exporter();
+    let exportedJson = '';
+
+    // Draw sample shapes
+    document.getElementById('drawBtn').addEventListener('click', () => {
+      // Clear canvas
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Clear exporter
+      exporter.clear();
+      
+      // Draw shapes and add to exporter
+      const rect = rc.rectangle(10, 10, 200, 200, { fill: 'red', roughness: 0.8 });
+      exporter.addShape(rect);
+      
+      const circle = rc.circle(150, 150, 100, { fill: 'blue', stroke: 'black', strokeWidth: 2 });
+      exporter.addShape(circle);
+      
+      const line = rc.line(10, 220, 220, 220, { stroke: 'green', strokeWidth: 3 });
+      exporter.addShape(line);
+      
+      const polygon = rc.polygon([{ x: 300, y: 50 }, { x: 400, y: 150 }, { x: 350, y: 250 }], { fill: 'yellow' });
+      exporter.addShape(polygon);
+      
+      console.log('Shapes drawn and added to exporter');
+    });
+
+    // Export to SVG
+    document.getElementById('exportSvgBtn').addEventListener('click', () => {
+        try {
+          const result = exporter.export({ format: 'svg', canvas: document.getElementById('canvas') });
+        window.rough.default.downloadExport(result);
+          console.log('SVG exported successfully');
+      } catch (error) {
+        console.error('SVG export failed:', error);
+      }
+    });
+
+    // Export to PNG
+    document.getElementById('exportPngBtn').addEventListener('click', () => {
+      try {
+        const result = exporter.export({ format: 'png', canvas: document.getElementById('canvas'), scale: 2 });
+        window.rough.default.downloadExport(result);
+        console.log('PNG exported successfully');
+      } catch (error) {
+        console.error('PNG export failed:', error);
+      }
+    });
+
+    // Export to JSON
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      try {
+          const result = exporter.export({ format: 'json', canvas: document.getElementById('canvas') });
+          exportedJson = result.data;
+          window.rough.default.downloadExport(result);
+          document.getElementById('jsonInput').value = exportedJson;
+        document.getElementById('importArea').style.display = 'block';
+        console.log('JSON exported successfully');
+      } catch (error) {
+        console.error('JSON export failed:', error);
+      }
+    });
+
+    // Import from JSON
+    document.getElementById('importBtn').addEventListener('click', () => {
+      try {
+        const jsonData = document.getElementById('jsonInput').value;
+        const drawables = exporter.import(jsonData, rc.generator);
+        
+        // Clear canvas
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Draw imported shapes
+        drawables.forEach(d => rc.draw(d));
+        console.log('JSON imported successfully');
+      } catch (error) {
+        console.error('JSON import failed:', error);
+      }
+    });
+  </script>
+</body>
+</html>
