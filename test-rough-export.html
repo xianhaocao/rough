@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rough.js Export Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    #canvas {
+      border: 1px solid #ccc;
+      margin: 20px 0;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rough.js Export Test</h1>
+  <button id="checkRoughBtn">Check Rough Object</button>
+  <div>
+    <canvas id="canvas" width="800" height="600"></canvas>
+  </div>
+
+  <script src="./bundled/rough.js"></script>
+  <script>
+    document.getElementById('checkRoughBtn').addEventListener('click', () => {
+      console.log('window.rough:', window.rough);
+      console.log('window.rough.default:', window.rough.default);
+      console.log('window.rough.__esModule:', window.rough.__esModule);
+      
+      // Try different ways to access rough functions
+      if (window.rough.default) {
+        console.log('Using rough.default');
+        const rough = window.rough.default;
+        const rc = rough.canvas(document.getElementById('canvas'));
+        rc.rectangle(10, 10, 200, 200);
+        console.log('Exporter:', rough.exporter);
+      } else if (window.rough.canvas) {
+        console.log('Using window.rough directly');
+        const rc = window.rough.canvas(document.getElementById('canvas'));
+        rc.rectangle(10, 10, 200, 200);
+      } else {
+        console.error('Cannot find rough.canvas function');
+      }
+    });
+  </script>
+</body>
+</html>

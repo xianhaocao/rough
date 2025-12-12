@@ -113,6 +113,65 @@ SVG Path with simplification:
 
 [View examples here](https://github.com/pshihn/rough/wiki/Examples)
 
+## Export/Import Features
+
+Rough.js now supports exporting drawings to multiple formats: SVG, PNG, and JSON. You can also import drawings from JSON files.
+
+### Export to SVG
+
+```js
+const rc = rough.canvas(document.getElementById('canvas'));
+rc.rectangle(10, 10, 200, 200);
+rc.circle(100, 100, 50);
+
+const exporter = rough.exporter();
+// Add shapes to exporter
+exporter.addShape(rc.rectangle(10, 10, 200, 200));
+exporter.addShape(rc.circle(100, 100, 50));
+
+// Export to SVG
+const svgResult = exporter.export({ format: 'svg', canvas: document.getElementById('canvas') });
+rough.downloadExport(svgResult);
+```
+
+### Export to PNG
+
+```js
+const exporter = rough.exporter();
+exporter.addShape(rc.rectangle(10, 10, 200, 200));
+
+// Export to PNG with scale 2 (high resolution)
+const pngResult = exporter.export({ format: 'png', canvas: document.getElementById('canvas'), scale: 2 });
+rough.downloadExport(pngResult);
+```
+
+### Export to JSON
+
+```js
+const exporter = rough.exporter();
+exporter.addShape(rc.rectangle(10, 10, 200, 200));
+
+// Export to JSON
+const jsonResult = exporter.export({ format: 'json', canvas: document.getElementById('canvas') });
+rough.downloadExport(jsonResult);
+```
+
+### Import from JSON
+
+```js
+// Assume we have JSON data from an export
+const jsonData = '... JSON string ...';
+
+const rc = rough.canvas(document.getElementById('canvas'));
+const exporter = rough.exporter();
+
+// Import shapes
+const drawables = exporter.import(jsonData, rc.generator);
+
+// Draw imported shapes
+drawables.forEach(d => rc.draw(d));
+```
+
 ## API & Documentation
 
 [Full Rough.js API](https://github.com/pshihn/rough/wiki)
