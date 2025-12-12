@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, minimum-scale=1, initial-scale=1, user-scalable=yes">
+  <title>RoughJS 导出功能演示</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    .demo-container {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .canvas-section {
+      flex: 1;
+      min-width: 600px;
+    }
+    .controls {
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 10px 20px;
+      margin-right: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    #canvas {
+      border: 1px solid #ccc;
+      background-color: white;
+    }
+    .info {
+      margin-top: 20px;
+      padding: 10px;
+      background-color: #f0f0f0;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>RoughJS 导出功能演示</h1>
+  <div class="demo-container">
+    <div class="canvas-section">
+      <div class="controls">
+        <button id="addShape">添加形状</button>
+        <button id="exportSVG">导出SVG</button>
+        <button id="exportPNG">导出PNG (x2 分辨率)</button>
+        <button id="exportJSON">导出JSON</button>
+        <button id="importJSON">从JSON导入</button>
+        <button id="clearCanvas">清空画布</button>
+      </div>
+      <canvas id="canvas" width="800" height="600"></canvas>
+    </div>
+    <div class="info">
+      <h3>使用说明:</h3>
+      <ul>
+        <li>点击 "添加形状" 按钮可以添加随机形状</li>
+        <li>使用 "导出" 按钮可以将画布内容导出为SVG、PNG或JSON格式</li>
+        <li>使用 "从JSON导入" 按钮可以恢复之前保存的画布状态</li>
+        <li>PNG导出支持高分辨率（此处使用x2缩放）</li>
+        <li>JSON导出包含完整的形状定义和样式配置</li>
+      </ul>
+    </div>
+  </div>
+
+  <script type="module">
+    import rough from '../../bundled/rough.esm.js';
+    const canvas = document.getElementById('canvas');
+    const rc = rough.canvas(canvas);
+    
+    // 创建导出器
+    const exporter = rough.exporter(canvas.width, canvas.height);
+    
+    // 初始形状
+    function addInitialShapes() {
+      // 矩形
+      rc.rectangle(50, 50, 200, 100, { fill: 'red', fillStyle: 'hachure', hachureAngle: -45 });
+      exporter.addShape({
+        id: 'rect1',
+        type: 'rectangle',
+        x1: 50,
+        y1: 50,
+        width: 200,
+        height: 100,
+        options: { fill: 'red', fillStyle: 'hachure', hachureAngle: -45 }
+      });
+      
+      // 圆形
+      rc.circle(350, 100, 80, { fill: 'blue', fillStyle: 'solid' });
+      exporter.addShape({
+        id: 'circle1',
+        type: 'circle',
+        x1: 350,
+        y1: 100,
+        width: 160,
+        options: { fill: 'blue', fillStyle: 'solid' }
+      });
+      
+      // 线条
+      rc.line(50, 200, 250, 200, { stroke: 'green', strokeWidth: 5 });
+      exporter.addShape({
+        id: 'line1',
+        type: 'line',
+        x1: 50,
+        y1: 200,
+        x2: 250,
+        y2: 200,
+        options: { stroke: 'green', strokeWidth: 5 }
+      });
+      
+      // 多边形
+      rc.polygon([[300, 200], [400, 300], [200, 300]], { fill: 'yellow', fillStyle: 'dots', hachureGap: 5 });
+      exporter.addShape({
+        id: 'polygon1',
+        type: 'polygon',
+        points: [[300, 200], [400, 300], [200, 300]],
+        options: { fill: 'yellow', fillStyle: 'dots', hachureGap: 5 }
+      });
+      
+      // 椭圆
+      rc.ellipse(550, 150, 100, 50, { stroke: 'purple', strokeWidth: 3, fill: 'lightblue' });
+      exporter.addShape({
+        id: 'ellipse1',
+        type: 'ellipse',
+        x1: 550,
+        y1: 150,
+        width: 100,
+        height: 50,
+        options: { stroke: 'purple', strokeWidth: 3, fill: 'lightblue' }
+      });
+    }
+    
+    // 添加随机形状
+    document.getElementById('addShape').addEventListener('click', () => {
+      const shapes = ['rectangle', 'circle', 'ellipse', 'polygon'];
+      const shapeType = shapes[Math.floor(Math.random() * shapes.length)];
+      const x = Math.random() * (canvas.width - 100);
+      const y = Math.random() * (canvas.height - 100);
+      const width = 50 + Math.random() * 100;
+      const height = 50 + Math.random() * 100;
+      
+      const colors = ['red', 'blue', 'green', 'yellow', 'purple', 'orange'];
+      const fillColor = colors[Math.floor(Math.random() * colors.length)];
+      const fillStyles = ['hachure', 'solid', 'dots', 'zigzag'];
+      const fillStyle = fillStyles[Math.floor(Math.random() * fillStyles.length)];
+      
+      const options = {
+        fill: fillColor,
+        fillStyle: fillStyle,
+        stroke: 'black',
+        strokeWidth: 1
+      };
+      
+      switch (shapeType) {
+        case 'rectangle':
+          rc.rectangle(x, y, width, height, options);
+          exporter.addShape({
+            id: `shape-${Date.now()}`,
+            type: 'rectangle',
+            x1: x,
+            y1: y,
+            width: width,
+            height: height,
+            options: options
+          });
+          break;
+        case 'circle':
+          rc.circle(x + width/2, y + height/2, width/2, options);
+          exporter.addShape({
+            id: `shape-${Date.now()}`,
+            type: 'circle',
+            x1: x + width/2,
+            y1: y + height/2,
+            width: width,
+            options: options
+          });
+          break;
+        case 'ellipse':
+          rc.ellipse(x + width/2, y + height/2, width/2, height/2, options);
+          exporter.addShape({
+            id: `shape-${Date.now()}`,
+            type: 'ellipse',
+            x1: x + width/2,
+            y1: y + height/2,
+            width: width,
+            height: height,
+            options: options
+          });
+          break;
+        case 'polygon':
+          const points = [
+            [x, y],
+            [x + width, y + height/2],
+            [x + width/2, y + height]
+          ];
+          rc.polygon(points, options);
+          exporter.addShape({
+            id: `shape-${Date.now()}`,
+            type: 'polygon',
+            points: points,
+            options: options
+          });
+          break;
+      }
+    });
+    
+    // 导出SVG
+    document.getElementById('exportSVG').addEventListener('click', () => {
+      exporter.download('svg');
+    });
+    
+    // 导出PNG
+    document.getElementById('exportPNG').addEventListener('click', () => {
+      exporter.download('png', { background: 'white', scale: 2 });
+    });
+    
+    // 导出JSON
+    document.getElementById('exportJSON').addEventListener('click', () => {
+      exporter.download('json');
+    });
+    
+    // 导入JSON
+    document.getElementById('importJSON').addEventListener('click', () => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.json';
+      input.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const json = event.target.result;
+          exporter.importJSON(json);
+          // 清空原始画布并重新绘制
+          rc.ctx.clearRect(0, 0, canvas.width, canvas.height);
+          // 重新绘制所有形状
+          exporter.shapes.forEach(shape => {
+            const drawable = exporter.createDrawable(shape);
+            rc.draw(drawable);
+          });
+        };
+        reader.readAsText(file);
+      });
+      input.click();
+    });
+    
+    // 清空画布
+    document.getElementById('clearCanvas').addEventListener('click', () => {
+      rc.ctx.clearRect(0, 0, canvas.width, canvas.height);
+      exporter.shapes = [];
+    });
+    
+    // 初始化
+    addInitialShapes();
+  </script>
+</body>
+</html>
