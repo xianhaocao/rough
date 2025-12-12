@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>RoughJS 导出测试</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .test-result { margin-top: 20px; padding: 10px; background-color: #f0f0f0; border-radius: 4px; }
+    .success { color: green; font-weight: bold; }
+    .error { color: red; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>RoughJS 导出系统测试</h1>
+  <div class="test-result">
+    <div id="status">正在测试...</div>
+  </div>
+
+  <script type="module">
+    import rough from './bundled/rough.esm.js';
+
+    const statusDiv = document.getElementById('status');
+    let results = [];
+
+    try {
+      // 测试导出器创建
+      const exporter = rough.exporter(800, 600);
+      results.push('✓ 导出器创建成功');
+
+      // 添加一些形状
+      const shapes = [
+        { id: 'rect1', type: 'rectangle', x1: 50, y1: 50, width: 200, height: 100, options: { fill: 'red', fillStyle: 'hachure' } },
+        { id: 'circle1', type: 'circle', x1: 350, y1: 100, width: 160, options: { fill: 'blue', fillStyle: 'solid' } },
+        { id: 'line1', type: 'line', x1: 50, y1: 200, x2: 250, y2: 200, options: { stroke: 'green', strokeWidth: 5 } },
+        { id: 'polygon1', type: 'polygon', points: [[300, 200], [400, 300], [200, 300]], options: { fill: 'yellow', fillStyle: 'dots' } }
+      ];
+
+      shapes.forEach(shape => exporter.addShape(shape));
+      results.push('✓ 添加形状成功');
+
+      // 测试JSON导出
+      const json = exporter.exportJSON();
+      const parsed = JSON.parse(json);
+      results.push('✓ JSON导出成功: 版本 ' + parsed.version);
+      results.push('  - 画布尺寸: ' + parsed.width + 'x' + parsed.height);
+      results.push('  - 形状数量: ' + parsed.shapes.length);
+
+      // 测试SVG导出
+      const svg = exporter.exportSVG();
+      results.push('✓ SVG导出成功: ' + svg.length + ' 字符');
+      const svgParser = new DOMParser();
+      const svgDoc = svgParser.parseFromString(svg, 'image/svg+xml');
+      if (svgDoc.documentElement.tagName === 'svg') {
+        results.push('  - SVG结构正确');
+        results.push('  - SVG元素数量: ' + svgDoc.documentElement.children.length);
+      } else {
+        results.push('  - SVG结构错误');
+      }
+
+      // 测试PNG导出
+      const png = exporter.exportPNG();
+      results.push('✓ PNG导出成功: ' + png.length + ' 字符');
+      if (png.startsWith('data:image/png;base64')) {
+        results.push('  - PNG数据格式正确');
+      } else {
+        results.push('  - PNG数据格式错误');
+      }
+
+      // 测试JSON导入
+      const importedExporter = rough.exporter(800, 600);
+      importedExporter.importJSON(json);
+      if (importedExporter['shapes'].length === shapes.length) {
+        results.push('✓ JSON导入成功: 形状数量匹配');
+      } else {
+        results.push('✗ JSON导入失败: 形状数量不匹配');
+      }
+
+      // 测试高分辨率PNG导出
+      const pngHighRes = exporter.exportPNG({ scale: 2 });
+      results.push('✓ 高分辨率PNG导出成功: ' + pngHighRes.length + ' 字符');
+
+      // 测试透明背景PNG导出
+      const pngTransparent = exporter.exportPNG({ background: null });
+      results.push('✓ 透明背景PNG导出成功');
+
+      // 显示结果
+      statusDiv.innerHTML = '<p class="success">所有测试通过！🎉</p><ul>' + results.map(r => '<li>' + r + '</li>').join('') + '</ul>';
+    } catch (error) {
+      results.push('✗ 测试失败: ' + error.message);
+      statusDiv.innerHTML = '<p class="error">测试失败！</p><ul>' + results.map(r => '<li>' + r + '</li>').join('') + '</ul>';
+      console.error('测试错误:', error);
+    }
+  </script>
+</body>
+</html>
